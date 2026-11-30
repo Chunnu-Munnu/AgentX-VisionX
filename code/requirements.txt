@@ -1,0 +1,2 @@
+# Standard library only (Python 3.9+). Nothing to install.
+# The optional external-search and LLM adapters (off by default) use urllib from the standard library.

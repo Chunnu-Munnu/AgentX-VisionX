@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgentX_TM-0E3AB9FE986_Abstract</title>
+<style>
+  @page { size: A4; margin: 0.6in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10.8pt; line-height: 1.25; color: #000;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .border { position: fixed; top: 0; bottom: 0; left: 0; right: 0;
+            border: 1.5pt solid #000; pointer-events: none; }
+  .runhead { position: fixed; top: 5pt; left: 12pt; right: 12pt; font-size: 8.5pt;
+             display: flex; justify-content: space-between; border-bottom: 0.5pt solid #000; padding-bottom: 2pt; }
+  .runfoot { position: fixed; bottom: 5pt; left: 12pt; right: 12pt; font-size: 8.5pt; text-align: center;
+             border-top: 0.5pt solid #000; padding-top: 2pt; }
+  main { padding: 26pt 18pt 24pt 18pt; }
+  h1 { font-size: 20pt; font-weight: bold; text-align: center; margin: 0 0 6pt 0; line-height: 1.15; }
+  .authors { text-align: center; margin: 0 0 10pt 0; line-height: 1.3; }
+  .authors .names { font-size: 11pt; }
+  .authors .meta { font-size: 10pt; font-style: italic; }
+  p { margin: 0 0 4pt 0; text-align: justify; }
+  .abs b i, .abs i b { font-weight: bold; }
+  h2 { font-size: 10.8pt; font-weight: normal; font-variant: small-caps; text-align: center;
+       letter-spacing: 0.3pt; margin: 7pt 0 2pt 0; break-after: avoid; }
+  table { border-collapse: collapse; margin: 3pt auto 2pt auto; font-size: 9.6pt; }
+  th, td { border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 1.5pt 7pt; text-align: center; }
+  th { font-weight: bold; }
+  td:first-child, th:first-child { text-align: left; }
+  .tcap { text-align: center; font-size: 9pt; font-variant: small-caps; margin: 6pt 0 1pt 0; }
+  .tnote { text-align: center; font-size: 8.8pt; margin: 0 0 5pt 0; }
+  .wc { text-align: right; font-size: 8.8pt; font-style: italic; margin-top: 6pt; }
+</style>
+</head>
+<body>
+<div class="border"></div>
+<div class="runhead"><span>Team VISION-X | Team ID TM-0E3AB9FE986</span><span>AgentX Challenge 1: Anticipatory Commerce</span></div>
+<div class="runfoot">Team VISION-X | Team ID TM-0E3AB9FE986 | Competition ID AX-EC94DB2E54C5</div>
+
+<main>
+<h1>Committing Before the Sentence Ends: A Risk-Priced Anticipatory Shopping Agent</h1>
+<div class="authors">
+  <div class="names">Team VISION-X &nbsp;|&nbsp; Team ID: TM-0E3AB9FE986</div>
+  <div class="names">Amogh Sharma (Team Leader), Ananya, Pratyush Bhatia, Adarsh Rajesh</div>
+  <div class="meta">PES University, Bengaluru &nbsp;|&nbsp; AgentX Challenge 1, Techfest 2026-27, IIT Bombay</div>
+</div>
+
+<p class="abs"><b><i>Abstract</i>&mdash;</b>Our agent reads a shopping request word by word, predicts five filters (category, colour, size, brand, budget), runs one early search and commits to a product when committing has positive expected value. On the 300-request dev set the official evaluate.py scores it 47.7 against the baseline's 20.0, with 100% accuracy, one search per request and 4 wrong commits (ceiling about 49.8). On harder held-out sets of our own it scores 35.2 (blind) to 44.6.</p>
+<p><b><i>Index Terms</i>&mdash;</b>agentic commerce, incremental intent prediction, early commitment, code-mixed language.</p>
+
+<h2>I. Impact</h2>
+<p>Shoppers decide within seconds whether to stay. Showing the right product mid-sentence saves that time; a wrong one costs trust. The agent reads the way Indian shoppers type: Hinglish amounts ("saadhe teen hazaar"), typos, corrections in mid-request ("black, no wait, white") and late constraints.</p>
+
+<h2>II. Innovation</h2>
+<p>The parser re-reads the whole prefix on every word, so the last mention of a field wins and corrections need no undo logic; a negator removes a value ("size 10 not 9"). Unknown words are matched to catalogue vocabulary by edit distance and marked soft, and soft values never trigger a commit.</p>
+<p>With one product left on hard evidence, the agent can only be wrong if the shopper corrects something later. Correction rates fitted on dev give that probability p, and the agent commits when (1 &minus; p)&middot;0.6&middot;share &minus; p is above a margin (share: expected remaining fraction). Right after a last value ending in a comma, p is 39%; one word later, about 1%. Under 5-fold cross-validation the gate scores 46.8 on held-out folds.</p>
+
+<div class="tcap">Table I<br>evaluate.py score (wrong commits), 300 requests each</div>
+<table>
+  <tr><th>Set</th><th>Baseline</th><th>Ours</th><th>Safe mode</th></tr>
+  <tr><td>Public dev</td><td>20.0 (0)</td><td>47.7 (4)</td><td>42.9 (1)</td></tr>
+  <tr><td>Held-out C (tuning)</td><td>13.1 (0)</td><td>44.6 (8)</td><td>40.3 (0)</td></tr>
+  <tr><td>Held-out D (blind)</td><td>15.2 (0)</td><td>35.2 (4)</td><td>33.2 (0)</td></tr>
+</table>
+<div class="tnote">Held-out sets: our generator, catalogue ground truth.</div>
+
+<h2>III. Build Summary</h2>
+<p>The agent is standard-library Python with 29 unit tests. One category search returns a page that later words narrow locally. All numbers use the kit's evaluate.py and local search, offline, with no vendor service; optional LLM and external-search adapters stay off. A second round of vocabulary and rules lifted tuning set C (39.0 to 44.6) but left blind set D flat (35.4 to 35.2); its misses are unseen words, so a semantic fallback comes next.</p>
+
+<h2>IV. Cost and Scale</h2>
+<p>With no GPU or paid API, the agent takes 0.33 to 0.44 ms per word on a laptop CPU (p95 about 1.1 ms), roughly 150 requests a second per core. A million requests a day needs under two CPU-hours, one small cloud VM (around &#8377;3,000 a month); the product store dominates hosting cost. Instances scale horizontally. Safe mode (margin 0.15) trades earliness for zero wrong commits on three of four held-out sets.</p>
+
+</main>
+</body>
+</html>

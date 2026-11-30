@@ -1,0 +1,54 @@
+Robustness summary - Team VISION-X (TM-0E3AB9FE986), AgentX Challenge 1
+All numbers come from the kit's own evaluate.py (default settings, AGENTX_MARGIN=0.02).
+
+Data sets
+  dev.jsonl          300  the kit's public dev set (real)
+  heldout_A.jsonl    300  our generator, phrase bank A. Tuning set for wording (round 1)
+  heldout_B.jsonl    300  our generator, phrase bank B. Round 1: its words were kept out of the
+                          parser. Round 2: a few generic fixes were checked on it, and some of
+                          its colour words now appear in the general colour list, so it is no
+                          longer a clean "unseen words" test
+  heldout_C.jsonl    300  our generator, phrase bank C. Blind in round 1 (scored once). In
+                          round 2 its failures were read and used, so it is now a tuning set
+  heldout_D.jsonl    300  our generator, phrase bank D, written at the start of round 2 before
+                          any code change. Scored exactly twice (old code, final code). Its
+                          individual failures were never looked at and its phrases were not
+                          added to the parser. This is the only blind number in round 2
+  synthetic_stress   200  the older synthetic set (make_stress_set.py)
+  Ground truth for A-D comes from catalogue.csv only (make_heldout_set.py).
+
+Three versions: R0 = first parser + theta gate, R1 = round-1 submission code,
+R2 = final code (round 2: wider colour/category vocabulary, more correction phrases, a hold
+when the request ends on "oh"/"and"/"also", generic words such as "tops" no longer override a
+hard size or brand, common modifiers like "training"/"party" no longer guess a category).
+
+set                  |  R0 score  |  R1 score  acc    wrong |  R2 score  acc    wrong  early (oracle)
+---------------------+------------+--------------------------+-------------------------------------
+dev (real)           |   46.3     |   47.7     1.000   4     |   47.7     1.000   4     15.1% (16.3%)
+heldout_A (tuning)   |   26.3     |   43.9     1.000   6     |   43.8     1.000   6      9.9%
+heldout_B            |   13.8     |   33.5     0.803   4     |   42.4     0.990   5      7.8%
+heldout_C (tuning R2)|   33.7     |   39.0     0.910   7     |   44.6     1.000   8     12.4%
+heldout_D (BLIND R2) |    -       |   35.4     0.843   4     |   35.2     0.833   4      6.0% (15.8%)
+synthetic_stress     |   45.9     |   47.8     1.000   0     |   47.9     1.000   0     13.1%
+kit baseline: dev 20.0, A 11.7, B 8.9, C 13.1, D 15.2, stress 15.3
+
+Reading this honestly
+  * dev is at 47.7 of a possible ~49.8 (0.4 + 0.6 x 16.3 %); it did not move in round 2.
+  * B and C improved a lot, but both were used while making the round-2 changes.
+  * The blind set D did not improve (35.4 -> 35.2). Its losses are words the parser has never
+    seen (new colour names, category nicknames, size formats such as "size no. 7"). Hand-written
+    tables only help with wording someone has already typed into them. Closing that gap needs
+    a semantic fallback (the optional LLM re-read in agentx/llm.py, or an embedding search),
+    which we did not run for any reported number.
+  * Wrong commits stay low on every set (0-8 of 300), and all of them are corrections that
+    arrive after the agent had committed with positive expected value.
+
+Safe mode (AGENTX_MARGIN=0.15): dev 42.9 (1 wrong), A 40.7 (0), B 39.4 (1), C 40.3 (0),
+D 33.2 (0). Use it if the jury weights "wrong commits" above the evaluate.py score.
+
+Gate cross-validation (outputs/gate_kfold.txt): correction-rate table and knobs fitted on 4
+dev folds, scored on the 5th. Mean held-out-fold score 46.8 vs 47.7 in-sample.
+
+Latency (heuristic path, laptop CPU, final code): 0.33-0.44 ms/word, p95 about 1.1 ms.
+Searches per request: dev 1.00, held-out 1.06-1.19 (an extra search only when the category
+changes mid-request or a generic word such as "shoes" needs two category pages).

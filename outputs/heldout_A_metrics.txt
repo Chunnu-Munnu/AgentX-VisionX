@@ -1,0 +1,19 @@
+agent               agent.py
+requests            300   (heldout_A.jsonl)
+accuracy            1.000   (baseline 0.317)
+wrong commits       6 in 6 requests
+earliness           1.46 words before the end (9.9% of the request, best possible 13.5%)
+searches/request    1.06   (wasted 0.06)
+latency             0.38 ms/word, p95 1.06 ms
+SCORE               43.8   (baseline 11.7)
+
+by tag              n    accuracy  wrong  earliness  score
+  code_mixed          32    1.000      0      8.8%    45.3
+  correction          63    1.000      6      8.8%    35.1
+  late_constraint     57    1.000      0     10.6%    46.4
+  plain              161    1.000      0     10.1%    46.1
+
+filters you reported at the last word, vs the gold ones (300 requests):
+  category 1.00  colour 1.00  size 1.00  brand 1.00  max_price 0.99
+
+per-request results: outputs/heldout_A_results.jsonl

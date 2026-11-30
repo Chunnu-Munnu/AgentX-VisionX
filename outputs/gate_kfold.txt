@@ -1,0 +1,12 @@
+5-fold CV on dev.jsonl (gate fitted on the other folds, scored on this one)
+fold  in-sample  held-out  wrong  earliness  params
+   1       47.7      46.2      3     18.7%  {'margin': 0.02, 'words_per_field': 2.0, 'tail_words': 1.0, 'unknown_penalty': 0.0}
+   2       47.5      45.9      2     15.4%  {'margin': 0.08, 'words_per_field': 2.0, 'tail_words': 3.0, 'unknown_penalty': 0.0}
+   3       47.5      48.4      0     14.1%  {'margin': 0.02, 'words_per_field': 2.0, 'tail_words': 1.0, 'unknown_penalty': 0.0}
+   4       47.6      48.1      1     16.4%  {'margin': 0.02, 'words_per_field': 2.5, 'tail_words': 1.0, 'unknown_penalty': 0.0}
+   5       48.2      45.5      1     11.9%  {'margin': 0.02, 'words_per_field': 2.0, 'tail_words': 1.0, 'unknown_penalty': 0.0}
+mean       47.7      46.8      7     15.3%
+
+all of dev: score 47.7, wrong commits 4, earliness 15.1%, params {'margin': 0.02, 'words_per_field': 2.0, 'tail_words': 1.0, 'unknown_penalty': 0.0}
+heldout_A with the dev-fitted gate: score 43.8, wrong commits 6, earliness 9.9%
+heldout_B with the dev-fitted gate: score 42.4, wrong commits 5, earliness 7.8%

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# secrets and local config
+.env
+.env.*
+!code/.env.example
+*.key
+*.pem
+credentials*.json
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# not part of the repository
+# Google Drive staging folder (built locally)
+upload/
+# starter-kit archives (the extracted copies are kept) and videos
+*.zip
+*.mp4
+*.mov
+# organisers' documents
+AgentX_Problem_Statement*.pdf
+# Challenge 2 kit, unused
+data/ps2-selling-to-machines/
+outputs/rezolve/

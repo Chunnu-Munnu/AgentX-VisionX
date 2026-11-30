@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AgentX_TM-0E3AB9FE986_Architecture_Note</title><style>
+  @page { size: A4; margin: 0.45in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 9.1pt; line-height: 1.17; color: #000;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .border { position: fixed; top: 0; bottom: 0; left: 0; right: 0;
+            border: 1.5pt solid #000; pointer-events: none; }
+  .runhead { position: fixed; top: 5pt; left: 12pt; right: 12pt; font-size: 8.5pt;
+             display: flex; justify-content: space-between; border-bottom: 0.5pt solid #000; padding-bottom: 2pt; }
+  .runfoot { position: fixed; bottom: 5pt; left: 12pt; right: 12pt; font-size: 8.5pt; text-align: center;
+             border-top: 0.5pt solid #000; padding-top: 2pt; }
+  main { padding: 26pt 18pt 24pt 18pt; }
+  h1 { font-size: 20pt; font-weight: bold; text-align: center; margin: 0 0 6pt 0; line-height: 1.15; }
+  .authors { text-align: center; margin: 0 0 10pt 0; line-height: 1.3; }
+  .authors .names { font-size: 11pt; }
+  .authors .meta { font-size: 10pt; font-style: italic; }
+  p { margin: 0 0 4pt 0; text-align: justify; }
+  .abs b i, .abs i b { font-weight: bold; }
+  h2 { font-size: 10.8pt; font-weight: normal; font-variant: small-caps; text-align: center;
+       letter-spacing: 0.3pt; margin: 7pt 0 2pt 0; break-after: avoid; }
+  table { border-collapse: collapse; margin: 3pt auto 2pt auto; font-size: 9.6pt; }
+  th, td { border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 1.5pt 7pt; text-align: center; }
+  th { font-weight: bold; }
+  td:first-child, th:first-child { text-align: left; }
+  .tcap { text-align: center; font-size: 9pt; font-variant: small-caps; margin: 6pt 0 1pt 0; }
+  .tnote { text-align: center; font-size: 8.8pt; margin: 0 0 5pt 0; }
+  .wc { text-align: right; font-size: 8.8pt; font-style: italic; margin-top: 6pt; }
+  pre { font-family: "Courier New", monospace; font-size: 7.4pt; line-height: 1.1; margin: 2pt auto 5pt auto; border: 0.5pt solid #000; padding: 3pt 6pt; width: fit-content; }
+  code { font-family: "Courier New", monospace; font-size: 8.4pt; }
+  h1 { font-size: 15pt; }
+  .authors .names { font-size: 10pt; }
+</style></head><body>
+<div class="border"></div>
+<div class="runhead"><span>Team VISION-X | Team ID TM-0E3AB9FE986</span><span>AgentX Challenge 1: Architecture Note</span></div>
+<div class="runfoot">Team VISION-X | Team ID TM-0E3AB9FE986 | Competition ID AX-EC94DB2E54C5</div>
+<main>
+<h1>Architecture Note: Risk-Priced Anticipatory Shopping Agent</h1>
+<div class="authors"><div class="names">Team VISION-X &nbsp;|&nbsp; Team ID: TM-0E3AB9FE986 &nbsp;|&nbsp; Amogh Sharma (Team Leader), Ananya, Pratyush Bhatia, Adarsh Rajesh</div><div class="meta">PES University, Bengaluru &nbsp;|&nbsp; AgentX Challenge 1, Techfest 2026-27, IIT Bombay</div></div>
+<div class="tcap">Fig. 1. Per-word pipeline</div>
+<pre> word t ─► Incremental parser ─► filters_t (+ soft flags), open_tail, corrections, negations
+              (stateless re-read of words[0..t])
+                     │ category heard, tail closed
+                     ▼
+            ONE faceted search  (category only, k=150, completeness flag)   ── counted
+                     │ candidate pool (all products of that category, cached per category)
+                     ▼
+            Local narrowing by HARD filters_t  ──► candidates_t
+                     │
+                     ▼
+            EV commit gate ──► {&quot;commit&quot;: id} once, never twice
+                     │
+ end of request ─► finish(): re-parse full text, resolve, tie-break on leftovers,
+                   optional LLM re-read when unsure, then relax the least reliable filters</pre>
+<p><b>1. Parser (<code>agentx/parser.py</code>, <code>agentx/lexicon.py</code>).</b> On every word the parser re-reads the whole prefix (requests are under 30 words). Re-reading means no undo logic when a later word changes an earlier one ("running" → "running sneakers"; "size eight actually six"). For each field the last mention wins, which also resolves corrections ("black, no wait, white", "make that Urbanyx"). A value right after a negator is excluded ("size 10 not 9", "blue, not black"). Tokens are normalised before matching: hyphens and slashes split ("navy-blue", "forty-five", "x-large"), letters and digits split ("UK9", "W32", "rs4000"), currency and "/-" stripped, possessives dropped. Numbers are read in English ("four and a half thousand", "0.8k", "₹3,999") and Hindi ("saadhe teen hazaar", "pandrah sau", "das number"). Context decides size versus price. Unknown words are matched to the catalogue-derived vocabulary by edit distance ("Paceov", "sneekers") or as abbreviations ("lrg"), never if they are common words ("hold" stays "hold", not "gold"). A value the category does not stock is a misreading: sizes are dropped, colours move to the nearest stocked colour, brands are dropped. Every guess (typo fix, repaired value, "hooded top" → hoodies) is marked <b>soft</b>. A generic word ("tops", "pants") never overrides a hard size or brand that its categories do not stock ("low tops UK 9").</p>
+<p><b>2. Search (<code>agentx/backends.py</code>).</b> One wide search per request: category only, page size 150, with a completeness flag (fewer than k results came back). Later filters narrow that page locally; pages are cached per category, so a category correction costs at most one more search. <code>AGENTX_MAX_SEARCHES</code> caps the total. On dev this is 1.00 search per request.</p>
+<p><b>3. Commit gate (<code>agent.py</code>, <code>agentx/gate.py</code>).</b> A product is a commit candidate only when it is the only product left on <b>hard</b> evidence (soft values removed), the pool is complete, the tail is closed, no correction or negation is waiting for its value, and the prefix does not end on a hesitation ("hmm", an unknown word), a correction opener ("make", "change") or a joiner that announces more ("oh", "and", "also"). Hard filters are a superset of the truth, so such a candidate can only be wrong if the shopper later corrects something. The gate prices that risk:</p>
+<p style="text-align:center"><code>commit if (1 − p) · 0.6 · share − p · 1.0 &gt; margin</code></p>
+<p><code>share</code> is the expected rest of the request (2 words per unstated filter plus 1). <code>p</code> comes from a 24-cell table of correction rates fitted on dev (<code>tune_gate.py</code>). The cells are keyed by unstated fields, whether a correction was already resolved, whether a word has followed the last value, and the current word's punctuation. Cells are smoothed toward their parents, and no rate goes below 1 %. The key signal: right after the last value with a comma, a correction follows 39 % of the time; one plain word later it is about 1 %. With 5-fold cross-validation on dev the gate scores 46.8 on held-out folds against 47.7 in-sample. <code>margin</code> is the risk knob: 0.02 by default, and 0.15 is safe mode.</p>
+<p><b>4. Final check (<code>finish</code>).</b> The agent re-parses the whole request. One match: that is the answer, even if it differs from the committed one. Several matches: keep the committed product if it is among them, else use leftover evidence (a bare number as a size, an unknown word close to one candidate's colour or brand). When unsure, the optional LLM extractor re-reads the request. Last, the agent relaxes soft values, price, size, brand and colour in turn and ranks by title overlap. A correction whose new value was not understood retracts the old value instead of keeping it.</p>
+<p><b>External services.</b> None are needed. The revised starter kit (v2) and the organisers' 22 Nov update removed the requirement to use Rezolve Labs, so every number we report comes from the kit's own local <code>search.py</code>, fully offline. Two adapters stay in the code, both off by default and neither used for any result: an external product-search adapter (<code>RezolveBackend</code>, written against Rezolve Labs' product search, never run against a live account) and an LLM re-read (<code>agentx/llm.py</code>, any OpenAI-compatible or Anthropic endpoint). Both count every call with <code>tools.record_search()</code> and fall back to the local path on any error.</p>
+<p><b>Robustness evidence.</b> <code>make_heldout_set.py</code> builds 300-request sets from catalogue ground truth, with phrasings, typos, Hinglish, number formats and multi-step corrections not in dev. Round 1 → round 2: B 33.5 → 42.4, C 39.0 → 44.6 (both used while tuning), dev and A unchanged. Set D was written before the round-2 changes and scored only before and after: 35.4 → 35.2, so the new vocabulary did not carry over to wording nobody had typed into the tables. See <code>../outputs/robustness_summary.txt</code>.</p>
+<p><b>Cost and latency.</b> CPU-only: 0.33 to 0.44 ms per word on a laptop (p95 about 1.1 ms), no GPU, no API calls. One search per request on dev (1.06 to 1.19 on the harder held-out sets). A million 15-word requests a day is about 1.5 to 2 CPU-hours, so the search store, not the agent, sets the hosting cost.</p>
+</main></body></html>
