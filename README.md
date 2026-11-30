@@ -122,4 +122,8 @@ outputs/    dev-set outputs and held-out metrics
 paper/      Round 1 abstract and architecture note (PDF + HTML source)
 ```
 
+## Acknowledgements
+
+Built for **AgentX: The Agentic Commerce Challenge** at Techfest 2026-27, IIT Bombay, with challenge partner **Rezolve AI**. Rezolve AI designed the anticipatory-commerce problem and provided the starter kit (product catalogue, dev requests, counted `search.py`) and the official `evaluate.py` used for every score in this README.
+
 Licence: MIT (see `LICENSE`).
