@@ -71,7 +71,7 @@ Python 3.9+; nothing to install.
 ```bash
 git clone https://github.com/Chunnu-Munnu/AgentX-VisionX.git
 cd AgentX-VisionX/code
-python -m unittest discover -s tests        # 29 tests
+python -m unittest discover -s tests        # 31 tests
 python run_eval.py                          # official evaluate.py on dev -> ../outputs/dev_results.jsonl, dev_metrics.txt
 python demo.py --id dev-0291                # watch one request word by word
 python demo.py "need jet black low tops UK 9 from Pacevo under six thousand, oh and make it size 10"
@@ -82,6 +82,16 @@ python tune_gate.py                         # 5-fold CV of the commit gate
 Safe mode (Windows PowerShell): `$env:AGENTX_MARGIN="0.15"; python run_eval.py`. On Linux/macOS: `AGENTX_MARGIN=0.15 python run_eval.py`.
 
 The organisers' starter kit is included unchanged in `data/ps1-anticipatory-commerce/` and `data/ps1-anticipatory-commerce-v2/`. The agent reads `catalogue.csv` only to build its vocabulary and finds products only through counted searches.
+
+### Interactive demo
+
+```bash
+cd code && python serve_ui.py               # open http://localhost:8000 (standard library only, offline)
+```
+
+Streams a request word by word through the real agent: parsed filters, candidate count and top products, the commit gate (expected gain vs penalty + margin, and why it holds), searches used, the COMMIT moment and the final answer checked against ground truth. A Results tab charts baseline vs ours on dev and held-out A to D; a safe-mode switch reruns at margin 0.15.
+
+![Demo UI](docs/ui.png)
 
 ## 5. Dev-set outputs (Round 1 deliverable)
 

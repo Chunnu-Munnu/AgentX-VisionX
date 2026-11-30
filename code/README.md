@@ -26,7 +26,7 @@ How to read the held-out numbers: all four sets come from our generator (`make_h
 ```bash
 git clone <repo-url> && cd <repo>/code
 python --version                                    # 3.9 or newer; nothing to pip install
-python -m unittest discover -s tests                # 29 parser / gate / agent / backend tests
+python -m unittest discover -s tests                # 31 parser / gate / agent / backend / UI tests
 python run_eval.py                                  # dev.jsonl -> ../outputs/dev_results.jsonl, dev_metrics.txt, dev_commit_trace.txt
 python run_eval.py --data ../data/heldout_D.jsonl   # any file in the same format
 python run_eval.py --kit ../data/ps1-anticipatory-commerce-v2 --out ../outputs/kit_v2   # revised kit's evaluate.py (same scores)
@@ -43,6 +43,16 @@ python ../data/ps1-anticipatory-commerce/evaluate.py --agent agent.py --log ../o
 ```
 
 The kit (`catalogue.csv`, `dev.jsonl`, `search.py`, `evaluate.py`) is included under `../data/ps1-anticipatory-commerce/` exactly as the organisers published it. At run time the agent reads `catalogue.csv` only to build its vocabulary (the kit allows this) and looks products up only through counted searches.
+
+## Interactive demo
+
+```bash
+python serve_ui.py        # http://localhost:8000; standard library only, no network
+```
+
+`serve_ui.py` steps the real `Agent` with the kit's counted `Tools` (start, observe per word, finish, as evaluate.py does) and serves `ui/index.html`, which animates each word: filters, candidates, gate gain/penalty/margin and hold reason, searches, commit, final answer. Results come from `../outputs/*_metrics.txt`.
+
+![Demo UI](../docs/ui.png)
 
 ## Configuration (environment variables; none are needed)
 
